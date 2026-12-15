@@ -1,0 +1,13 @@
+{
+  "name": "taskez-server",
+  "version": "1.0.0",
+  "description": "Beginner-friendly PERN Task Manager backend (Phase 1)",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
