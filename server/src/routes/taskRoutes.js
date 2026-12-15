@@ -3,7 +3,6 @@ import pool from '../db/database.js';
 
 const router = express.Router();
 
-// Helper to parse and validate a task ID from the URL
 function parseTaskId(rawId) {
   const id = Number(rawId);
   if (!Number.isInteger(id) || id <= 0) {
@@ -12,7 +11,6 @@ function parseTaskId(rawId) {
   return id;
 }
 
-// 1. Create a task: POST /api/tasks
 router.post('/', async (req, res) => {
   const { title, description } = req.body;
 
@@ -24,7 +22,7 @@ router.post('/', async (req, res) => {
     const cleanTitle = title.trim();
     const cleanDescription = typeof description === 'string' ? description.trim() : '';
 
-    // Parameterized query ($1, $2) prevents SQL injection
+    // $1, $2 placeholders prevent SQL injection
     const result = await pool.query(
       `INSERT INTO tasks (title, description)
        VALUES ($1, $2)
@@ -39,7 +37,6 @@ router.post('/', async (req, res) => {
   }
 });
 
-// 2. View all tasks: GET /api/tasks
 router.get('/', async (req, res) => {
   try {
     const result = await pool.query('SELECT * FROM tasks ORDER BY id ASC');
@@ -50,7 +47,6 @@ router.get('/', async (req, res) => {
   }
 });
 
-// 3. View one task by ID: GET /api/tasks/:id
 router.get('/:id', async (req, res) => {
   const id = parseTaskId(req.params.id);
   if (!id) {
@@ -70,7 +66,6 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// 4. Update a task: PUT /api/tasks/:id
 router.put('/:id', async (req, res) => {
   const id = parseTaskId(req.params.id);
   if (!id) {
@@ -87,7 +82,7 @@ router.put('/:id', async (req, res) => {
     const cleanDescription = typeof description === 'string' ? description.trim() : null;
     const cleanCompleted = typeof completed === 'boolean' ? completed : null;
 
-    // COALESCE keeps the existing column value if the new value is null
+    // COALESCE keeps existing values when optional fields are omitted
     const result = await pool.query(
       `UPDATE tasks
        SET title = $1,
@@ -109,7 +104,6 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// 5. Mark a task as completed or incomplete: PATCH /api/tasks/:id
 router.patch('/:id', async (req, res) => {
   const id = parseTaskId(req.params.id);
   if (!id) {
@@ -141,7 +135,6 @@ router.patch('/:id', async (req, res) => {
   }
 });
 
-// 6. Delete a task: DELETE /api/tasks/:id
 router.delete('/:id', async (req, res) => {
   const id = parseTaskId(req.params.id);
   if (!id) {
