@@ -1,0 +1,40 @@
+@baseUrl = http://localhost:1111
+
+### Check if the server is running
+GET {{baseUrl}}/
+
+### Create a task
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Learn Express",
+  "description": "Test GET and POST routes"
+}
+
+### Get all tasks
+GET {{baseUrl}}/api/tasks
+
+### Get one task by ID
+GET {{baseUrl}}/api/tasks/1
+
+### Update a task
+POST {{baseUrl}}/api/tasks/1/update
+Content-Type: application/json
+
+{
+  "title": "Learn Express Basics",
+  "description": "Updated description",
+  "completed": false
+}
+
+### Mark a task as completed
+POST {{baseUrl}}/api/tasks/1/status
+Content-Type: application/json
+
+{
+  "completed": true
+}
+
+### Delete a task
+POST {{baseUrl}}/api/tasks/1/delete

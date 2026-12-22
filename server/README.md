@@ -1,113 +1,88 @@
 # Taskez — Phase 1 Backend
 
-A beginner-friendly Node.js, Express, and PostgreSQL REST API for managing tasks.
+A simple Node.js and Express backend for managing tasks. Tasks are stored in memory and are cleared whenever the server restarts.
+Every endpoint uses only **GET** (to read data) and **POST** (to create, update, or delete data).
 
 ## Project Structure
 
 ```text
 server/
   src/
-    db/
-      database.js   # PostgreSQL connection pool
-      schema.sql    # SQL to create the tasks table
     routes/
-      taskRoutes.js # Task CRUD endpoints
-    server.js       # Express app entry point
-  .env              # Local environment variables (ignored by Git)
-  .env.example      # Example environment variables
+      taskRoutes.js # All GET and POST routes for tasks
+    server.js       # Starts the Express server
   .gitignore
   package.json
   README.md
 ```
 
-## Installation & Setup
+## Setup
 
-1. Install dependencies:
+1. Install packages:
    ```bash
    cd server
    npm install
    ```
 
-2. Create your `.env` file from `.env.example` and set your PostgreSQL credentials:
-   ```bash
-   cp .env.example .env
-   ```
-
-3. Start PostgreSQL, create the database, and create the `tasks` table:
-   ```bash
-   sudo systemctl start postgresql
-   createdb -U postgres taskez
-   psql -U postgres -d taskez -f src/db/schema.sql
-   ```
-
-4. Start the server:
+2. Start the server:
    ```bash
    npm start
    ```
 
-## Request Flow
+The server runs at `http://localhost:5555`.
+
+## How a Request Works
 
 ```text
-Client (curl / Postman)
-  → Express Route (server.js → taskRoutes.js)
-  → Database Query (pool.query with $1, $2 parameters)
-  → PostgreSQL (tasks table)
-  → Response (JSON + HTTP status code)
+Client (Postman / curl)
+  → server.js
+  → taskRoutes.js
+  → in-memory task list
+  → JSON response sent back to the client
 ```
 
 ## API Endpoints
 
 ### Health Check
 - **GET** `/`
-- **Response (`200 OK`)**:
-  ```json
-  { "status": "ok", "message": "Task Manager API is running" }
-  ```
+- **Response (`200`)**:
+  `Working`
 
 ### Create a Task
 - **POST** `/api/tasks`
 - **Body**:
   ```json
-  { "title": "Learn PostgreSQL", "description": "Connect Express to pg" }
+  { "title": "Try the API", "description": "Tasks are temporary for now" }
   ```
-- **Response (`201 Created`)**:
-  ```json
-  {
-    "id": 1,
-    "title": "Learn PostgreSQL",
-    "description": "Connect Express to pg",
-    "completed": false,
-    "created_at": "2026-12-15T11:00:00.000Z"
-  }
-  ```
+- **Response (`201`)**: The new task object.
 
 ### View All Tasks
 - **GET** `/api/tasks`
-- **Response (`200 OK`)**: Array of task objects.
+- **Response (`200`)**: A list (array) of all tasks.
 
 ### View One Task by ID
 - **GET** `/api/tasks/:id`
-- **Response (`200 OK`)**: Single task object, or `400` (invalid ID) / `404` (not found).
+- **Response (`200`)**: One task object, or `400` (bad ID) / `404` (not found).
 
 ### Update a Task
-- **PUT** `/api/tasks/:id`
-- **Body**:
+- **POST** `/api/tasks/:id/update`
+- **Body** (`description` and `completed` are optional):
   ```json
   { "title": "Updated title", "description": "Updated description", "completed": false }
   ```
-- **Response (`200 OK`)**: Updated task object.
+- **Response (`200`)**: The updated task object.
 
 ### Mark Completed / Incomplete
-- **PATCH** `/api/tasks/:id`
+- **POST** `/api/tasks/:id/status`
 - **Body**:
   ```json
   { "completed": true }
   ```
-- **Response (`200 OK`)**: Updated task object.
+- **Response (`200`)**: The updated task object.
 
 ### Delete a Task
-- **DELETE** `/api/tasks/:id`
-- **Response (`200 OK`)**:
+- **POST** `/api/tasks/:id/delete`
+- **Response (`200`)**:
   ```json
   { "message": "Task deleted.", "task": { ... } }
   ```
