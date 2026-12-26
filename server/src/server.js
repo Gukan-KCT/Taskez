@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express from 'express';
 import taskRoutes from './routes/taskRoutes.js';
 
